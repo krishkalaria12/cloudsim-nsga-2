@@ -14,11 +14,11 @@ from typing import List, Dict, Any, Optional
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from util.RunManager import RunManager
-from util.CSVResultsWriter import CSVResultsWriter
-from util.MemoryManager import MemoryManager
-from statistical.ComparisonAnalyzer import ComparisonAnalyzer
-from statistical.StatisticalValidator import StatisticalValidator
+from ..util.RunManager import RunManager
+from ..util.CSVResultsWriter import CSVResultsWriter
+from ..util.MemoryManager import MemoryManager
+from ..statistical.ComparisonAnalyzer import ComparisonAnalyzer
+from ..statistical.StatisticalValidator import StatisticalValidator
 from .ExperimentRunner import ExperimentRunner
 
 logger = logging.getLogger(__name__)

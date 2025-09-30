@@ -9,7 +9,7 @@ Since: 2025-07-22
 
 import logging
 from typing import List, Optional, Dict, Any
-from simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm
+from ..simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm
 from .AllocationValidator import AllocationValidator, ValidationResult
 
 logger = logging.getLogger(__name__)
@@ -145,3 +145,72 @@ class BaselineVmAllocationPolicy(VmAllocationPolicy):
         return "{}[hosts={}, attempts={}, success_rate={:.1f}%]".format(
             self.__class__.__name__, len(self.host_list), self.allocation_attempts,
             self.get_allocation_statistics().get('success_rate', 0) * 100)
+
+    @classmethod
+    def create_first_fit(cls, host_list: Optional[List[Host]] = None) -> 'BaselineVmAllocationPolicy':
+        """Create a First-Fit allocation policy."""
+        policy = FirstFitAllocation(host_list)
+        logger.info("Created FirstFit allocation policy with {} hosts".format(len(policy.host_list)))
+        return policy
+
+    @classmethod
+    def create_best_fit(cls, host_list: Optional[List[Host]] = None) -> 'BaselineVmAllocationPolicy':
+        """Create a Best-Fit allocation policy."""
+        policy = BestFitAllocation(host_list)
+        logger.info("Created BestFit allocation policy with {} hosts".format(len(policy.host_list)))
+        return policy
+
+
+class FirstFitAllocation(BaselineVmAllocationPolicy):
+    """First-Fit VM allocation policy - allocates to first suitable host."""
+
+    def allocate_host_for_vm(self, vm: Vm) -> bool:
+        """Allocate VM to first suitable host."""
+        suitable_hosts = self.find_suitable_hosts(vm)
+
+        if suitable_hosts:
+            host = suitable_hosts[0]  # First suitable host
+            success = host.allocate_vm(vm)
+            self.record_allocation_attempt(success)
+
+            if success:
+                if self.detailed_logging:
+                    logger.debug("FirstFit allocated VM {} to Host {} (remaining capacity: {:.0f})".format(
+                        vm.id, host.id, host.available_mips))
+            else:
+                logger.warn("FirstFit failed to allocate VM {} to Host {} despite validation".format(
+                    vm.id, host.id))
+            return success
+        else:
+            self.record_allocation_attempt(False)
+            logger.warn("FirstFit found no suitable host for VM {}".format(vm.id))
+            return False
+
+
+class BestFitAllocation(BaselineVmAllocationPolicy):
+    """Best-Fit VM allocation policy - allocates to host with least remaining capacity."""
+
+    def allocate_host_for_vm(self, vm: Vm) -> bool:
+        """Allocate VM to host with best fit (least remaining capacity)."""
+        suitable_hosts = self.find_suitable_hosts(vm)
+
+        if suitable_hosts:
+            # Sort by remaining MIPS capacity (ascending - best fit)
+            suitable_hosts.sort(key=lambda h: h.available_mips)
+
+            host = suitable_hosts[0]  # Host with least remaining capacity
+            success = host.allocate_vm(vm)
+            self.record_allocation_attempt(success)
+
+            if success:
+                if self.detailed_logging:
+                    logger.debug("BestFit allocated VM {} to Host {} (remaining capacity: {:.0f})".format(
+                        vm.id, host.id, host.available_mips))
+            else:
+                logger.warn("BestFit failed to allocate VM {} to Host {} despite validation".format(
+                    vm.id, host.id))
+            return success
+        else:
+            self.record_allocation_attempt(False)
+            logger.warn("BestFit found no suitable host for VM {}".format(vm.id))
+            return False

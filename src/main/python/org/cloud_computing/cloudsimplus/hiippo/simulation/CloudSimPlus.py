@@ -207,6 +207,32 @@ class CloudSimPlus:
         """Get list of all entities"""
         return self.entities.copy()
 
+    def create_datacenter(self, name: str, host_list: List[Host], allocation_policy) -> 'Datacenter':
+        """Create a new datacenter"""
+        datacenter = Datacenter(self, host_list, allocation_policy)
+        logger.info(f"Created datacenter '{name}' with {len(host_list)} hosts")
+        return datacenter
+
+    def create_broker(self, name: str) -> 'DatacenterBroker':
+        """Create a new datacenter broker"""
+        broker = DatacenterBroker(self, name)
+        logger.info(f"Created broker '{name}'")
+        return broker
+
+    def start(self):
+        """Start the simulation (for compatibility)"""
+        # In this simplified implementation, we don't run a full discrete event simulation
+        # Just log that the simulation would start
+        logger.info("Starting CloudSim Plus simulation")
+        # The simulation logic is handled directly in the benchmark runner
+        pass
+
+    def run_for(self, duration: float):
+        """Run simulation for specified duration"""
+        logger.info(f"Running simulation for {duration} time units")
+        # Simplified - just advance the clock
+        self.env.run(until=self.now + duration)
+
 
 class VmAllocationPolicy:
     """Base class for VM allocation policies"""

@@ -16,10 +16,10 @@ from datetime import datetime
 
 from .CloudSimPlus import CloudSimPlus, Datacenter, DatacenterBroker, Host, Vm, Cloudlet
 from .TestScenarios import TestScenarios
-from util.MetricsCollector import MetricsCollector
-from util.PerformanceMonitor import PerformanceMonitor
-from util.ResultValidator import ResultValidator
-from util import ExperimentConfig
+from ..util.MetricsCollector import MetricsCollector
+from ..util.PerformanceMonitor import PerformanceMonitor
+from ..util.ResultValidator import ResultValidator
+from ..util import ExperimentConfig
 
 logger = logging.getLogger(__name__)
 
@@ -78,7 +78,7 @@ class ExperimentRunner:
 
             try:
                 # Check memory
-                from util.MemoryManager import MemoryManager
+                from ..util.MemoryManager import MemoryManager
                 MemoryManager.check_memory_usage("Pre-experiment {}".format(experiment_id))
 
                 # Initialize random seed
@@ -213,11 +213,11 @@ class ExperimentRunner:
             from policy.NSGA2VmAllocationPolicy import NSGA2VmAllocationPolicy
             return NSGA2VmAllocationPolicy()
         elif algorithm_name.upper() == "FIRSTFIT":
-            from simulation.CloudSimPlus import FirstFitAllocation
+            from .CloudSimPlus import FirstFitAllocation
             return FirstFitAllocation(hosts)
         else:
             # Default to FirstFit
-            from simulation.CloudSimPlus import FirstFitAllocation
+            from .CloudSimPlus import FirstFitAllocation
             return FirstFitAllocation(hosts)
 
     def _create_vm_copies(self, original_vms: List[Vm], simulation: CloudSimPlus) -> List[Vm]:

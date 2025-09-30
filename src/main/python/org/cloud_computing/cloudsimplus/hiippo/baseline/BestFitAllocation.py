@@ -9,7 +9,7 @@ Since: 2025-07-22
 
 import logging
 from typing import List, Optional
-from simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm, HostSuitability
+from ..simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm, HostSuitability
 
 logger = logging.getLogger(__name__)
 

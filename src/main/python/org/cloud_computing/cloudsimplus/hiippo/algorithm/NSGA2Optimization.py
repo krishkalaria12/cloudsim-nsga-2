@@ -281,6 +281,42 @@ class VmPlacementProblem:
             n_constr=0  # No explicit constraints
         )
 
+        # Store bounds for pymoo compatibility
+        self._xl = np.array([0] * len(vms))
+        self._xu = np.array([len(hosts) - 1] * len(vms))
+
+        # Set pymoo bounds attributes
+        self.xl = self._xl
+        self.xu = self._xu
+
+    def bounds(self):
+        """Return bounds for pymoo compatibility"""
+        return self._xl, self._xu
+
+    def has_constraints(self):
+        """Return whether the problem has constraints"""
+        return False  # We set n_constr=0 in the Problem initialization
+
+    def evaluate(self, X, return_values_of=None, return_as_dictionary=False, **kwargs):
+        """Pymoo evaluate method"""
+        # Handle the pymoo evaluation interface
+        out = {}
+        self._evaluate(X, out, **kwargs)
+
+        # Handle return_values_of parameter
+        if return_values_of is None:
+            return_values_of = ["F"]
+
+        if return_as_dictionary:
+            result = {}
+            for key in return_values_of:
+                if key in out:
+                    result[key] = out[key]
+            return result
+        else:
+            # Return as tuple in the order specified
+            return tuple(out[key] for key in return_values_of if key in out)
+
     def _evaluate(self, X: np.ndarray, out: Dict[str, np.ndarray], *args, **kwargs):
         """
         Evaluate solutions.

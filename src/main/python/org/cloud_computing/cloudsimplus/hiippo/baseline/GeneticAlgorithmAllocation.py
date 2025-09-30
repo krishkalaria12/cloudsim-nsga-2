@@ -10,8 +10,8 @@ Since: 2025-07-22
 import logging
 import random
 from typing import List, Optional, Dict, Any
-from simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm, HostSuitability
-from algorithm.ConvergenceAnalyzer import ConvergenceAnalyzer
+from ..simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm, HostSuitability
+from ..algorithm.ConvergenceAnalyzer import ConvergenceAnalyzer
 
 logger = logging.getLogger(__name__)
 

@@ -9,9 +9,9 @@ Since: 2025-07-22
 
 import logging
 import sys
-from simulation.ExperimentCoordinator import ExperimentCoordinator
-from util.RunManager import RunManager
-from util.CSVResultsWriter import CSVResultsWriter
+from .simulation.ExperimentCoordinator import ExperimentCoordinator
+from .util.RunManager import RunManager
+from .util.CSVResultsWriter import CSVResultsWriter
 
 # Configure logging
 logging.basicConfig(

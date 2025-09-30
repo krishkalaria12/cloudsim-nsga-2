@@ -66,6 +66,11 @@ class NSGA2VmAllocationPolicy(VmAllocationPolicy):
 
         logger.info("NSGA2VmAllocationPolicy initialized successfully")
 
+    def set_host_list(self, host_list: List[Host]):
+        """Set the list of hosts for this policy"""
+        self.host_list = host_list
+        logger.info(f"Set host list with {len(host_list)} hosts for NSGA-II policy")
+
     def allocate_host_for_vm(self, vm: Vm) -> bool:
         """
         Allocate a host for the specified VM using NSGA-II algorithm.
