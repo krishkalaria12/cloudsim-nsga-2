@@ -63,7 +63,7 @@ class NSGA2Parameters:
         self.convergence_window_size = 10
 
         self.validate_parameters()
-        logger.info("Initialized NSGA2Parameters with defaults: {}", self)
+        logger.info("Initialized NSGA2Parameters with defaults: %s", self)
 
     def __str__(self):
         return (f"NSGA2Parameters{{population_size={self.population_size}, "
@@ -132,7 +132,7 @@ class NSGA2Parameters:
         params.population_size = 10
         params.max_iterations = 25
         params.batch_size = 5
-        logger.info("Created small-scale NSGA-II parameters: {}", params)
+        logger.info("Created small-scale NSGA-II parameters: %s", params)
         return params
 
     @classmethod
@@ -142,7 +142,7 @@ class NSGA2Parameters:
         params.population_size = 50
         params.max_iterations = 100
         params.batch_size = 20
-        logger.info("Created large-scale NSGA-II parameters: {}", params)
+        logger.info("Created large-scale NSGA-II parameters: %s", params)
         return params
 
     @classmethod
@@ -175,7 +175,7 @@ class NSGA2Parameters:
                 params.weight_sla = remaining * 0.5
 
             params.validate_parameters()
-            logger.info("Created sensitivity parameters for {}={}: {}", parameter_name, value, params)
+            logger.info("Created sensitivity parameters for %s=%s: %s", parameter_name, value, params)
         else:
             raise ValueError(f"Unknown parameter: {parameter_name}")
 

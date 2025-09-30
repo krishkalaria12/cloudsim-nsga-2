@@ -13,10 +13,10 @@ import time
 from typing import List, Dict, Optional, Any
 from collections import deque
 
-from simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm, Status
-from algorithm.NSGA2Optimization import NSGA2Optimization, VmPlacementSolution
-from algorithm.NSGA2Parameters import NSGA2Parameters
-from util.MemoryManager import MemoryManager
+from ..simulation.CloudSimPlus import VmAllocationPolicy, Host, Vm, Status
+from ..algorithm.NSGA2Optimization import NSGA2Optimization, VmPlacementSolution
+from ..algorithm.NSGA2Parameters import NSGA2Parameters
+from ..util.MemoryManager import MemoryManager
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ class NSGA2VmAllocationPolicy(VmAllocationPolicy):
         if parameters is None:
             parameters = NSGA2Parameters.create_small_scale()
 
-        logger.info("Initializing NSGA2VmAllocationPolicy with parameters: {}", parameters)
+        logger.info("Initializing NSGA2VmAllocationPolicy with parameters: %s", parameters)
 
         # Core components
         self.parameters = parameters
@@ -170,7 +170,7 @@ class NSGA2VmAllocationPolicy(VmAllocationPolicy):
 
             # Get available hosts
             available_hosts = [host for host in self.host_list
-                             if host.is_active() if hasattr(host, 'is_active') else True]
+                             if hasattr(host, 'is_active') and host.is_active() or not hasattr(host, 'is_active')]
 
             if not available_hosts:
                 logger.error("No available hosts for allocation")
@@ -223,7 +223,7 @@ class NSGA2VmAllocationPolicy(VmAllocationPolicy):
 
             if solution:
                 self.best_fitness = solution.fitness
-                logger.info("Optimization completed with best fitness: {}".format(self.best_fitness))
+                logger.info("Optimization completed with best fitness: %s", self.best_fitness)
 
             return solution
 
@@ -488,6 +488,17 @@ class NSGA2VmAllocationPolicy(VmAllocationPolicy):
             len(self.vm_host_map), len(self.vm_allocation_queue), len(self.host_list))
 
 
+class ValidationResult:
+    """Result of validation."""
+
+    def __init__(self, is_valid: bool, violations: int = 0):
+        self.is_valid = is_valid
+        self.violations = violations
+
+    def __str__(self):
+        return f"ValidationResult[valid={self.is_valid}, violations={self.violations}]"
+
+
 class AllocationValidator:
     """Validator for VM allocations."""
 
@@ -521,14 +532,3 @@ class AllocationValidator:
                           host.available_storage >= vm.storage_demand)
 
         return ValidationResult(can_accommodate, 0 if can_accommodate else 1)
-
-
-class ValidationResult:
-    """Result of validation."""
-
-    def __init__(self, is_valid: bool, violations: int = 0):
-        self.is_valid = is_valid
-        self.violations = violations
-
-    def __str__(self):
-        return f"ValidationResult[valid={self.is_valid}, violations={self.violations}]"

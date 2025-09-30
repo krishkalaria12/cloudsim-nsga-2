@@ -5,11 +5,19 @@ Provides discrete event simulation capabilities for cloud computing research.
 Author: Puneet Chandna
 """
 
-import simpy
 import logging
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from enum import Enum
+
+# Lazy import simpy to avoid import errors if not installed
+def _import_simpy():
+    """Lazy import of simpy module."""
+    try:
+        import simpy
+        return simpy
+    except ImportError as e:
+        raise ImportError(f"simpy is required for simulation but is not installed. Please install it with: pip install simpy") from e
 
 logger = logging.getLogger(__name__)
 
@@ -93,6 +101,16 @@ class Host:
         utilization = self.get_cpu_utilization()
         return self.power_idle + (self.power_max - self.power_idle) * utilization
 
+    def __hash__(self):
+        """Make Host hashable using its id"""
+        return hash(self.id)
+
+    def __eq__(self, other):
+        """Equality based on id"""
+        if not isinstance(other, Host):
+            return False
+        return self.id == other.id
+
 
 @dataclass
 class Vm:
@@ -110,6 +128,16 @@ class Vm:
     submission_time: float = 0.0
     start_time: float = 0.0
     finish_time: float = 0.0
+
+    def __hash__(self):
+        """Make Vm hashable using its id"""
+        return hash(self.id)
+
+    def __eq__(self, other):
+        """Equality based on id"""
+        if not isinstance(other, Vm):
+            return False
+        return self.id == other.id
 
 
 @dataclass
@@ -135,6 +163,7 @@ class CloudSimPlus:
     """
 
     def __init__(self):
+        simpy = _import_simpy()
         self.env = simpy.Environment()
         self.entities: List[Any] = []
         self.datacenters: List['Datacenter'] = []

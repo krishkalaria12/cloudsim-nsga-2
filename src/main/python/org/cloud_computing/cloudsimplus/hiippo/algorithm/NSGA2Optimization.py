@@ -13,18 +13,26 @@ Since: 2025-07-22
 import logging
 import numpy as np
 from typing import List, Dict, Any, Optional, Tuple
-from pymoo.algorithms.moo.nsga2 import NSGA2
-from pymoo.core.problem import Problem
-from pymoo.core.variable import Integer
-from pymoo.optimize import minimize
-from pymoo.operators.crossover.sbx import SBX
-from pymoo.operators.mutation.pm import PM
-from pymoo.operators.sampling.rnd import IntegerRandomSampling
-from pymoo.operators.selection.tournament import TournamentSelection
-from pymoo.termination import get_termination
 
-from simulation.CloudSimPlus import Host, Vm, CloudSimPlus
+from ..simulation.CloudSimPlus import Host, Vm, CloudSimPlus
 from .NSGA2Parameters import NSGA2Parameters
+
+# Import pymoo modules only when needed (lazy import)
+def _import_pymoo():
+    """Lazy import of pymoo modules to avoid import errors if not installed."""
+    try:
+        from pymoo.algorithms.moo.nsga2 import NSGA2
+        from pymoo.core.problem import Problem
+        from pymoo.core.variable import Integer
+        from pymoo.optimize import minimize
+        from pymoo.operators.crossover.sbx import SBX
+        from pymoo.operators.mutation.pm import PM
+        from pymoo.operators.sampling.rnd import IntegerRandomSampling
+        from pymoo.operators.selection.tournament import TournamentSelection
+        from pymoo.termination import get_termination
+        return NSGA2, Problem, Integer, minimize, SBX, PM, IntegerRandomSampling, TournamentSelection, get_termination
+    except ImportError as e:
+        raise ImportError(f"pymoo is required for NSGA-II optimization but is not installed. Please install it with: pip install pymoo") from e
 
 logger = logging.getLogger(__name__)
 
@@ -85,7 +93,7 @@ class NSGA2Optimization:
         self.convergence_history: List[np.ndarray] = []
         self.best_fitness_history: List[float] = []
 
-        logger.info("Initialized NSGA2Optimization with parameters: {}", parameters)
+        logger.info("Initialized NSGA2Optimization with parameters: %s", parameters)
 
     def optimize(self, vms: List[Vm], hosts: List[Host]) -> VmPlacementSolution:
         """
@@ -106,8 +114,11 @@ class NSGA2Optimization:
         logger.info(f"Starting NSGA-II optimization for {len(vms)} VMs and {len(hosts)} hosts")
 
         try:
+            # Lazy import pymoo modules
+            NSGA2, Problem, Integer, minimize, SBX, PM, IntegerRandomSampling, TournamentSelection, get_termination = _import_pymoo()
+
             # Create the multi-objective problem
-            problem = VmPlacementProblem(vms, hosts, self.parameters)
+            problem = VmPlacementProblem(Problem, Integer, vms, hosts, self.parameters)
 
             # Configure NSGA-II algorithm
             algorithm = NSGA2(
@@ -246,13 +257,13 @@ class NSGA2Optimization:
         self.best_fitness_history.clear()
 
 
-class VmPlacementProblem(Problem):
+class VmPlacementProblem:
     """
     Multi-objective problem definition for VM placement using pymoo.
     Objectives: Power consumption, Resource wastage, SLA violations
     """
 
-    def __init__(self, vms: List[Vm], hosts: List[Host], params: NSGA2Parameters):
+    def __init__(self, problem_class, integer_class, vms: List[Vm], hosts: List[Host], params: NSGA2Parameters):
         self.vms = vms
         self.hosts = hosts
         self.params = params
@@ -260,9 +271,11 @@ class VmPlacementProblem(Problem):
         # Define variables: one integer per VM (host index)
         variables = {}
         for i in range(len(vms)):
-            variables[f"x{i}"] = Integer(bounds=(0, len(hosts) - 1))
+            variables[f"x{i}"] = integer_class(bounds=(0, len(hosts) - 1))
 
-        super().__init__(
+        # Initialize as pymoo Problem
+        problem_class.__init__(
+            self,
             vars=variables,
             n_obj=3,  # Power consumption, resource wastage, SLA violations
             n_constr=0  # No explicit constraints

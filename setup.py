@@ -38,7 +38,7 @@ setup(
     python_requires=">=3.8",
     entry_points={
         "console_scripts": [
-            "cloudsim-research=org.puneet.cloudsimplus.hiippo.App:main",
+            "cloudsim-research=org.cloud_computing.cloudsimplus.hiippo.App:main",
         ],
     },
 )

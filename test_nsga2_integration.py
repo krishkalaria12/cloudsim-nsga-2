@@ -10,11 +10,17 @@ import os
 import logging
 
 # Add the source directory to Python path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src2', 'main', 'python'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src', 'main', 'python'))
 
 # Suppress pymoo and other library warnings for cleaner test output
-logging.getLogger('pymoo').setLevel(logging.ERROR)
-logging.getLogger('simpy').setLevel(logging.ERROR)
+try:
+    logging.getLogger('pymoo').setLevel(logging.ERROR)
+except:
+    pass  # pymoo not installed yet
+try:
+    logging.getLogger('simpy').setLevel(logging.ERROR)
+except:
+    pass  # simpy not installed yet
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
@@ -24,11 +30,11 @@ def test_imports():
     print("Testing imports...")
 
     try:
-        from org.puneet.cloudsimplus.hiippo.algorithm.NSGA2Parameters import NSGA2Parameters
-        from org.puneet.cloudsimplus.hiippo.algorithm.NSGA2Optimization import NSGA2Optimization
-        from org.puneet.cloudsimplus.hiippo.policy.NSGA2VmAllocationPolicy import NSGA2VmAllocationPolicy
-        from org.puneet.cloudsimplus.hiippo.simulation.CloudSimPlus import CloudSimPlus, Host, Vm, Cloudlet
-        from org.puneet.cloudsimplus.hiippo.simulation.TestScenarios import TestScenarios
+        from org.cloud_computing.cloudsimplus.hiippo.algorithm.NSGA2Parameters import NSGA2Parameters
+        from org.cloud_computing.cloudsimplus.hiippo.algorithm.NSGA2Optimization import NSGA2Optimization
+        from org.cloud_computing.cloudsimplus.hiippo.policy.NSGA2VmAllocationPolicy import NSGA2VmAllocationPolicy
+        from org.cloud_computing.cloudsimplus.hiippo.simulation.CloudSimPlus import CloudSimPlus, Host, Vm, Cloudlet
+        from org.cloud_computing.cloudsimplus.hiippo.simulation.TestScenarios import TestScenarios
         print("✓ All imports successful")
         return True
     except ImportError as e:
@@ -40,9 +46,9 @@ def test_basic_functionality():
     print("\nTesting basic functionality...")
 
     try:
-        from org.puneet.cloudsimplus.hiippo.algorithm.NSGA2Parameters import NSGA2Parameters
-        from org.puneet.cloudsimplus.hiippo.algorithm.NSGA2Optimization import NSGA2Optimization
-        from org.puneet.cloudsimplus.hiippo.simulation.CloudSimPlus import Host, Vm
+        from org.cloud_computing.cloudsimplus.hiippo.algorithm.NSGA2Parameters import NSGA2Parameters
+        from org.cloud_computing.cloudsimplus.hiippo.algorithm.NSGA2Optimization import NSGA2Optimization
+        from org.cloud_computing.cloudsimplus.hiippo.simulation.CloudSimPlus import Host, Vm
 
         # Create parameters
         params = NSGA2Parameters.create_small_scale()
@@ -86,9 +92,9 @@ def test_cloudsim_integration():
     print("\nTesting CloudSim integration...")
 
     try:
-        from org.puneet.cloudsimplus.hiippo.simulation.CloudSimPlus import CloudSimPlus, Datacenter, DatacenterBroker
-        from org.puneet.cloudsimplus.hiippo.policy.NSGA2VmAllocationPolicy import NSGA2VmAllocationPolicy
-        from org.puneet.cloudsimplus.hiippo.simulation.TestScenarios import TestScenarios
+        from org.cloud_computing.cloudsimplus.hiippo.simulation.CloudSimPlus import CloudSimPlus, Datacenter, DatacenterBroker
+        from org.cloud_computing.cloudsimplus.hiippo.policy.NSGA2VmAllocationPolicy import NSGA2VmAllocationPolicy
+        from org.cloud_computing.cloudsimplus.hiippo.simulation.TestScenarios import TestScenarios
 
         # Create simulation
         simulation = CloudSimPlus()
@@ -154,8 +160,8 @@ def main():
 
     print("\n✅ All tests passed! NSGA-II integration is working.")
     print("\nYou can now run the full experiment suite with:")
-    print("  cd src2/main/python")
-    print("  python -m org.puneet.cloudsimplus.hiippo.App")
+    print("  cd src/main/python")
+    print("  python -m org.cloud_computing.cloudsimplus.hiippo.App")
     return 0
 
 if __name__ == "__main__":
